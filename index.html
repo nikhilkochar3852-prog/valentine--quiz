@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Valentine Love Quiz 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #ffe4ec, #fff1f5);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Floating hearts */
+.heart {
+  position: fixed;
+  bottom: -20px;
+  font-size: 20px;
+  animation: floatUp 8s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 0.6; }
+  100% { transform: translateY(-110vh); opacity: 0; }
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+}
+
+.card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 { color: #ff4f87; font-size: 28px; }
+.subtitle { color: #777; margin-bottom: 20px; }
+
+button {
+  background: #ff4f87;
+  color: #fff;
+  border: none;
+  padding: 14px 22px;
+  border-radius: 30px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin: 6px;
+}
+
+button:hover { transform: scale(1.05); }
+
+.option {
+  background: #fff0f5;
+  padding: 14px;
+  border-radius: 16px;
+  margin: 10px 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.option:hover {
+  background: #ffd6e5;
+  transform: scale(1.03);
+}
+
+.progress {
+  height: 8px;
+  background: #ffe1eb;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #ff4f87;
+  width: 0%;
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+.hidden { display: none; }
+.big { transform: scale(1.5); }
+.tiny { transform: scale(0.35); opacity: 0.5; }
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  font-size: 18px;
+  animation: pop 1s ease forwards;
+}
+
+@keyframes pop {
+  from { transform: translateY(0) scale(0); opacity: 1; }
+  to { transform: translateY(-80px) scale(1.2); opacity: 0; }
+}
+
+/* Music button */
+.music-btn {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  background: #fff;
+  color: #ff4f87;
+  border-radius: 50%;
+  padding: 10px;
+  font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Background Music -->
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<button class="music-btn" onclick="toggleMusic()">🎶</button>
+
+<div class="container">
+
+  <!-- Welcome -->
+  <div class="card" id="welcome">
+    <h1>How Well Do You Know Your Ishu? 💖</h1>
+    <p class="subtitle">A tiny test made with love just for you</p>
+    <button onclick="startQuiz()">Start the Love Test →</button>
+  </div>
+
+  <!-- Quiz -->
+  <div class="card hidden" id="quiz">
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+  </div>
+
+  <!-- Result -->
+  <div class="card hidden" id="result"></div>
+
+</div>
+
+<script>
+const music = document.getElementById("bgMusic");
+let musicPlaying = false;
+
+function toggleMusic() {
+  if (musicPlaying) {
+    music.pause();
+  } else {
+    music.volume = 0.25;
+    music.play();
+  }
+  musicPlaying = !musicPlaying;
+}
+
+const quizData = [
+  { q: "When did we meet?", a: ["15th May 2025","16th July 2024","13 June 2021","You were born knowing me"], c: 1 },
+  { q: "Where was our first date?", a: ["Mohali","Outside Church","Home","In my dreams"], c: 2 },
+  { q: "What was my first gift to you?", a: ["Chocolate","Teddy","Food","My heart"], c: 2 },
+  { q: "What do you like about me the most?", a: ["My Fat Tummy","My brain","My humour","Everything"], c: 3, sparkle: true },
+  { q: "When did I propose you to be my girlfriend?", a: ["16th June","15th May","1st July","Every day since we met"], c: 1 }
+];
+
+let index = 0, score = 0, noClicks = 0;
+
+function startQuiz() {
+  document.getElementById("welcome").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+
+  const music = document.getElementById("bgMusic");
+  music.volume = 0.25;
+  music.play().catch(() => {
+    console.log("User interaction required for audio");
+  });
+
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = quizData[index];
+  document.getElementById("question").innerText = q.q;
+  document.getElementById("options").innerHTML = "";
+  document.getElementById("progressBar").style.width = ((index+1)/5)*100 + "%";
+
+  q.a.forEach((opt,i)=>{
+    const d=document.createElement("div");
+    d.className="option";
+    d.innerText=opt;
+    d.onclick=()=>selectAnswer(i);
+    document.getElementById("options").appendChild(d);
+  });
+}
+
+function selectAnswer(i) {
+  if (i===quizData[index].c){ score++; celebrate(); }
+  index++;
+  index<quizData.length ? loadQuestion() : showResult();
+}
+
+function showResult() {
+  document.getElementById("quiz").classList.add("hidden");
+  const r=document.getElementById("result");
+  r.classList.remove("hidden");
+
+  if(score===5){
+    r.innerHTML=`
+      <h1>OMG 5/5!!! 😭💖</h1>
+      <p>Ishu, you are officially the BEST WIFE IN THE WORLD.</p>
+      <p>🎟 <b>You have won a DATE COUPON!</b></p>
+      <button onclick="alert('Your husband will contact you shortly 😉')">Redeem My Date 💌</button>`;
+  } else {
+    r.innerHTML=`
+      <h2>Hmm… not perfect 👀</h2>
+      <p>But Ishu, I still love you 💕</p>
+      <p><b>Will you still be my Valentine? 💘</b></p>
+      <button id="yesBtn" onclick="finalYes()">Yes 💖</button>
+      <button id="noBtn" onclick="trick()">No 😈</button>
+      <p id="trickText"></p>`;
+  }
+}
+
+function trick(){
+  noClicks++;
+  document.getElementById("trickText").innerText=noClicks===1?"Are you sure?? 🥺":"You have no escape 😌";
+  document.getElementById("yesBtn").classList.add("big");
+  document.getElementById("noBtn").classList.add("tiny");
+}
+
+function finalYes(){
+  document.getElementById("result").innerHTML=`
+    <h1>YAY!!! 💖🌹</h1>
+    <p>Ishu, you are my Valentine forever</p>`;
+  celebrate();
+}
+
+function celebrate(){
+  for(let i=0;i<15;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.innerText="💖";
+    c.style.left=Math.random()*100+"vw";
+    c.style.top=Math.random()*100+"vh";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),1000);
+  }
+}
+
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerText="💗";
+  h.style.left=Math.random()*100+"vw";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),9000);
+},800);
+</script>
+
+</body>
+</html>
